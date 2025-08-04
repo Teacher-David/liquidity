@@ -1,28 +1,27 @@
-# data_collector.py
+# data_collector.py (최종 수정본)
 
 import pandas as pd
 from fredapi import Fred
 import yfinance as yf
-import config
+import streamlit as st  # 'config' 대신 streamlit 임포트
 import os
 import certifi
-import streamlit as st 
 
 os.environ['SSL_CERT_FILE'] = certifi.where()
 
 def fetch_all_data():
     """
-    FRED와 yfinance에서 모든 경제/시장 지표 데이터를 가져옵니다. (v3.0)
+    FRED와 yfinance에서 모든 경제/시장 지표 데이터를 가져옵니다. (v5.0)
     """
     start_date = '2010-01-01'
     
     # --- 1. FRED 데이터 수집 ---
-    fred = Fred(api_key=st.secrets["88dbd6dd7f66d80f39c1a4ae198011e1"]) 
+    fred = Fred(api_key=st.secrets["FRED_API_KEY"])
     fred_series_ids = {
         'WALCL': '연준총자산',
         'FEDFUNDS': '기준금리',
         'CPIAUCSL': '소비자물가지수',
-        'UNRATE': '실업률'  # 실업률 추가
+        'UNRATE': '실업률'
     }
     fred_data_list = []
     for series_id, name in fred_series_ids.items():
@@ -35,9 +34,9 @@ def fetch_all_data():
     yf_tickers = {
         'DX-Y.NYB': '달러인덱스',
         '^TNX': '미10년국채금리',
-        'GC=F': '금선물',      # 금 선물 추가
-        'CL=F': '원유선물',    # WTI 원유 선물 추가
-        '^VIX': 'VIX지수'       # VIX 지수 추가
+        'GC=F': '금선물',
+        'CL=F': '원유선물',
+        '^VIX': 'VIX지수'
     }
     yf_df = yf.download(list(yf_tickers.keys()), start=start_date)['Close']
     yf_df = yf_df.rename(columns=yf_tickers)
@@ -48,8 +47,3 @@ def fetch_all_data():
     combined_df = combined_df.dropna()
     
     return combined_df
-
-if __name__ == '__main__':
-    data = fetch_all_data()
-    if data is not None:
-        print(data.tail())
